@@ -1,11 +1,21 @@
-// Adulthood, Reviewed in One Sentence
-// Writes the review line to /output/entry.txt (UTF-8, no trailing newline).
 import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
 
-const review =
-  "Would not recommend: I pay rent every month to house a chair buried in laundry I am too tired to fold.";
+const entry =
+  "Would not recommend: I buy spinach full of hope every Sunday and throw it away unopened every Friday.";
 
-const outDir = process.env.OUTPUT_DIR ?? "/output";
-mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), review, "utf8");
+function writeEntry(path: string): boolean {
+  try {
+    const dir = path.slice(0, path.lastIndexOf("/"));
+    if (dir) mkdirSync(dir, { recursive: true });
+    writeFileSync(path, entry, "utf8");
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+if (!writeEntry("/output/entry.txt")) {
+  if (!writeEntry("./output/entry.txt")) {
+    writeFileSync("./entry.txt", entry, "utf8");
+  }
+}
